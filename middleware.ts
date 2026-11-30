@@ -5,12 +5,22 @@ const PROTECTED = ['/dashboard', '/businesses', '/business', '/profile']
 const AUTH_PAGES = ['/login', '/register']
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request })
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  // Vercel mein variables na hon to poora site 500 na de; log mein wajah likh do.
+  if (!supabaseUrl || !supabaseKey) {
+    console.error(
+      'Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. Add them in Vercel -> Settings -> Environment Variables, then redeploy.'
+    )
+    return NextResponse.next({ request })
+  }
+
+  let response = NextResponse.next({ request })
+  let user: { id: string } | null = null
+
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll()
@@ -23,13 +33,15 @@ export async function middleware(request: NextRequest) {
           )
         },
       },
-    }
-  )
+    })
 
-  // getUser() token ko Supabase server se verify karta hai (getSession() nahi).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+    // getUser() token ko Supabase server se verify karta hai (getSession() nahi).
+    const { data } = await supabase.auth.getUser()
+    user = data.user
+  } catch (err) {
+    console.error('Supabase auth check failed in middleware:', err)
+    user = null
+  }
 
   const path = request.nextUrl.pathname
   const isProtected = PROTECTED.some((p) => path === p || path.startsWith(p + '/'))

@@ -15,6 +15,8 @@ export default function SideNav({ id }: { id: string }) {
         { href: `${base}/accounts`, label: 'Chart of accounts' },
         { href: `${base}/vouchers`, label: 'Vouchers' },
         { href: `${base}/vouchers/new`, label: 'New voucher' },
+        { href: `${base}/bank-reconciliation`, label: 'Bank reconciliation' },
+        { href: `${base}/financial-years`, label: 'Financial years' },
       ],
     },
     {
@@ -24,6 +26,7 @@ export default function SideNav({ id }: { id: string }) {
         { href: `${base}/reports/ledger`, label: 'General ledger' },
         { href: `${base}/reports/profit-loss`, label: 'Profit and loss' },
         { href: `${base}/reports/balance-sheet`, label: 'Balance sheet' },
+        { href: `${base}/reports/cash-flow`, label: 'Cash flow' },
       ],
     },
   ]

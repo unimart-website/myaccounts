@@ -24,6 +24,7 @@ type Voucher = {
   status: string
   reverses_voucher_id: string | null
   reversed_by_voucher_id: string | null
+  is_closing: boolean
   branches: { name: string } | null
   voucher_entries: Entry[]
 }
@@ -39,7 +40,7 @@ export default async function VoucherDetailPage({
   const { data } = await supabase
     .from('vouchers')
     .select(
-      'id,voucher_type,voucher_no,voucher_date,narration,status,reverses_voucher_id,reversed_by_voucher_id,branches(name),voucher_entries(id,line_no,debit,credit,description,accounts(code,name))'
+      'id,voucher_type,voucher_no,voucher_date,narration,status,reverses_voucher_id,reversed_by_voucher_id,is_closing,branches(name),voucher_entries(id,line_no,debit,credit,description,accounts(code,name))'
     )
     .eq('id', voucherId)
     .eq('business_id', id)
@@ -50,7 +51,7 @@ export default async function VoucherDetailPage({
   const entries = [...v.voucher_entries].sort((a, b) => a.line_no - b.line_no)
   const totalDebit = entries.reduce((s, e) => s + Number(e.debit), 0)
   const totalCredit = entries.reduce((s, e) => s + Number(e.credit), 0)
-  const canReverse = v.status === 'posted' && !v.reverses_voucher_id
+  const canReverse = v.status === 'posted' && !v.reverses_voucher_id && !v.is_closing
 
   return (
     <div className="stack">
