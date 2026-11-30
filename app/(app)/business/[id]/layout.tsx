@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { getBusiness } from '@/lib/business'
+import { getBusiness, getModules } from '@/lib/business'
 import { ACCOUNTING_ROLES } from '@/lib/accounting'
 import SideNav from '@/components/SideNav'
 
@@ -29,6 +29,7 @@ export default async function BusinessLayout({
     .eq('user_id', user.id)
     .maybeSingle()
   const allowed = !!member && ACCOUNTING_ROLES.includes(member.role)
+  const modules = allowed ? await getModules(id) : []
 
   return (
     <>
@@ -43,7 +44,7 @@ export default async function BusinessLayout({
 
       {allowed ? (
         <div className="workspace">
-          <SideNav id={id} />
+          <SideNav id={id} modules={modules} />
           <div className="workspace-main">{children}</div>
         </div>
       ) : (

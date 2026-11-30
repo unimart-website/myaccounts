@@ -27,3 +27,7 @@ export const ACCOUNT_TYPE_LABELS: Record<string, string> = {
   income: 'Income',
   expense: 'Expense',
 }
+
+export function formatInvoiceNo(kind: string, no: number): string {
+  return `${kind === 'sale' ? 'SI' : 'PI'}-${String(no).padStart(5, '0')}`
+}

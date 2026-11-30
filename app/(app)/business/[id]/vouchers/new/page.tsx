@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getOpenYear } from '@/lib/business'
+import { getBranches, getModules, getOpenYear, getParties } from '@/lib/business'
 import VoucherForm from '@/components/VoucherForm'
 
 export default async function NewVoucherPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,6 +14,8 @@ export default async function NewVoucherPage({ params }: { params: Promise<{ id:
     .order('code')
   const branches = await getBranches(id)
   const year = await getOpenYear(id)
+  const modules = await getModules(id)
+  const parties = modules.includes('parties') ? await getParties(id) : []
 
   return (
     <div className="stack">
@@ -24,7 +26,7 @@ export default async function NewVoucherPage({ params }: { params: Promise<{ id:
       {!year && (
         <div className="alert alert-error">No open financial year. You cannot post vouchers right now.</div>
       )}
-      <VoucherForm businessId={id} accounts={data ?? []} branches={branches} />
+      <VoucherForm businessId={id} accounts={data ?? []} branches={branches} parties={parties} />
     </div>
   )
 }

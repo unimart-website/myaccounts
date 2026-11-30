@@ -8,18 +8,22 @@ import { formatMoney, todayISO } from '@/lib/format'
 
 type Account = { id: string; code: string; name: string }
 type Branch = { id: string; name: string; is_head_office: boolean }
-type Line = { key: number; accountId: string; debit: string; credit: string; description: string }
+type Party = { id: string; name: string }
+type Line = { key: number; accountId: string; partyId: string; debit: string; credit: string; description: string }
 
 const cents = (v: string) => Math.round((parseFloat(v) || 0) * 100)
+const PARTY_ACCOUNT_CODES = ['1100', '2001'] // Accounts Receivable / Accounts Payable
 
 export default function VoucherForm({
   businessId,
   accounts,
   branches,
+  parties = [],
 }: {
   businessId: string
   accounts: Account[]
   branches: Branch[]
+  parties?: Party[]
 }) {
   const router = useRouter()
   const [type, setType] = useState<string>('journal')
@@ -28,11 +32,14 @@ export default function VoucherForm({
   const [narration, setNarration] = useState('')
   const [nextKey, setNextKey] = useState(3)
   const [lines, setLines] = useState<Line[]>([
-    { key: 1, accountId: '', debit: '', credit: '', description: '' },
-    { key: 2, accountId: '', debit: '', credit: '', description: '' },
+    { key: 1, accountId: '', partyId: '', debit: '', credit: '', description: '' },
+    { key: 2, accountId: '', partyId: '', debit: '', credit: '', description: '' },
   ])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const codeOf = (accountId: string) => accounts.find((a) => a.id === accountId)?.code ?? ''
+  const needsParty = (accountId: string) => parties.length > 0 && PARTY_ACCOUNT_CODES.includes(codeOf(accountId))
 
   const totals = useMemo(() => {
     const debit = lines.reduce((s, l) => s + cents(l.debit), 0)
@@ -47,7 +54,7 @@ export default function VoucherForm({
   }
 
   function addLine() {
-    setLines((prev) => [...prev, { key: nextKey, accountId: '', debit: '', credit: '', description: '' }])
+    setLines((prev) => [...prev, { key: nextKey, accountId: '', partyId: '', debit: '', credit: '', description: '' }])
     setNextKey(nextKey + 1)
   }
 
@@ -82,6 +89,7 @@ export default function VoucherForm({
         debit: cents(l.debit) / 100,
         credit: cents(l.credit) / 100,
         description: l.description || null,
+        party_id: needsParty(l.accountId) && l.partyId ? l.partyId : null,
       })),
     })
     setLoading(false)
@@ -135,16 +143,30 @@ export default function VoucherForm({
       </div>
       {lines.map((l, i) => (
         <div key={l.key} className="line-row">
-          <select
-            aria-label={`Line ${i + 1} account`}
-            value={l.accountId}
-            onChange={(e) => setLine(l.key, { accountId: e.target.value })}
-          >
-            <option value="">Select account</option>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.code} {a.name}</option>
-            ))}
-          </select>
+          <div style={{ display: 'grid', gap: 6 }}>
+            <select
+              aria-label={`Line ${i + 1} account`}
+              value={l.accountId}
+              onChange={(e) => setLine(l.key, { accountId: e.target.value, partyId: '' })}
+            >
+              <option value="">Select account</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>{a.code} {a.name}</option>
+              ))}
+            </select>
+            {needsParty(l.accountId) && (
+              <select
+                aria-label={`Line ${i + 1} customer or supplier`}
+                value={l.partyId}
+                onChange={(e) => setLine(l.key, { partyId: e.target.value })}
+              >
+                <option value="">Customer or supplier (optional)</option>
+                {parties.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            )}
+          </div>
           <input
             className="num"
             aria-label={`Line ${i + 1} debit`}

@@ -13,6 +13,7 @@ type Entry = {
   credit: number
   description: string | null
   accounts: { code: string; name: string } | null
+  parties: { name: string } | null
 }
 
 type Voucher = {
@@ -40,7 +41,7 @@ export default async function VoucherDetailPage({
   const { data } = await supabase
     .from('vouchers')
     .select(
-      'id,voucher_type,voucher_no,voucher_date,narration,status,reverses_voucher_id,reversed_by_voucher_id,is_closing,branches(name),voucher_entries(id,line_no,debit,credit,description,accounts(code,name))'
+      'id,voucher_type,voucher_no,voucher_date,narration,status,reverses_voucher_id,reversed_by_voucher_id,is_closing,branches(name),voucher_entries(id,line_no,debit,credit,description,accounts(code,name),parties(name))'
     )
     .eq('id', voucherId)
     .eq('business_id', id)
@@ -95,7 +96,10 @@ export default async function VoucherDetailPage({
           <tbody>
             {entries.map((e) => (
               <tr key={e.id}>
-                <td>{e.accounts ? `${e.accounts.code} ${e.accounts.name}` : ''}</td>
+                <td>
+                  {e.accounts ? `${e.accounts.code} ${e.accounts.name}` : ''}
+                  {e.parties && <span className="muted"> - {e.parties.name}</span>}
+                </td>
                 <td className="muted">{e.description ?? ''}</td>
                 <td className="num">{Number(e.debit) > 0 ? formatMoney(e.debit) : ''}</td>
                 <td className="num">{Number(e.credit) > 0 ? formatMoney(e.credit) : ''}</td>
