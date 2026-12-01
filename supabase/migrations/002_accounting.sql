@@ -536,14 +536,24 @@ create policy voucher_entries_select on public.voucher_entries for select to aut
 
 -- ---------- GRANTS ---------------------------------------------------
 
-revoke all on all tables in schema public from anon;
+revoke all on public.financial_years, public.account_groups, public.accounts, public.vouchers, public.voucher_entries from anon;
 revoke insert, update, delete on
   public.financial_years, public.account_groups, public.accounts,
   public.vouchers, public.voucher_entries
 from authenticated;
 
 -- Pehle sab band, phir sirf ye functions authenticated ko (Phase 2 ke bhi dobara).
-revoke execute on all functions in schema public from public, anon, authenticated;
+do $$
+declare r record;
+begin
+  for r in
+    select p.oid::regprocedure as sig
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = any (array['balance_sheet', 'create_account', 'general_ledger', 'has_business_role', 'next_voucher_no', 'on_business_created', 'post_voucher', 'profit_and_loss', 'require_accounting_access', 'reverse_voucher', 'seed_business_accounting', 'trial_balance', 'update_account', 'voucher_entries_guard', 'vouchers_guard'])
+  loop
+    execute 'revoke execute on function ' || r.sig || ' from public, anon, authenticated';
+  end loop;
+end $$;
 grant execute on function
   public.create_business(text, uuid, text, text, text, text, text, text, text, text, int, text, text),
   public.touch_last_login(),

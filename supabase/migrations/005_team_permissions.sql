@@ -923,7 +923,7 @@ end $$;
 
 -- ---------- GRANTS ---------------------------------------------------
 
-revoke all on all tables in schema public from anon;
+revoke all on public.business_roles, public.role_permissions, public.member_branches, public.business_invitations from anon;
 revoke insert, update, delete on
   public.business_roles, public.role_permissions, public.member_branches, public.business_invitations
 from authenticated;

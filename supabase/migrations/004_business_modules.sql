@@ -938,7 +938,7 @@ create policy invoices_select on public.invoices for select to authenticated
 create policy invoice_lines_select on public.invoice_lines for select to authenticated
   using (public.has_business_role(business_id, array['owner','manager','accountant']));
 
-revoke all on all tables in schema public from anon;
+revoke all on public.modules, public.business_type_modules, public.parties, public.products, public.stock_balances, public.invoices, public.invoice_lines, public.stock_movements from anon;
 revoke insert, update, delete on
   public.modules, public.business_type_modules, public.parties, public.products,
   public.stock_balances, public.stock_movements, public.invoices, public.invoice_lines

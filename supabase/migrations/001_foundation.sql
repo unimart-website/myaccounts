@@ -322,7 +322,7 @@ create policy audit_logs_select on public.audit_logs for select to authenticated
 
 -- ---------- GRANTS (defense in depth) -------------------------------
 
-revoke all on all tables in schema public from anon;
+revoke all on public.profiles, public.admin_users, public.business_types, public.plans, public.subscriptions, public.businesses, public.business_members, public.branches, public.audit_logs from anon;
 revoke insert, update, delete on
   public.profiles, public.admin_users, public.business_types, public.plans,
   public.subscriptions, public.businesses, public.business_members,
@@ -334,7 +334,17 @@ grant update (name, logo_path, owner_name, email, phone, country, city, address,
               currency, fy_start_month, tax_info, registration_number)
   on public.businesses to authenticated;
 
-revoke execute on all functions in schema public from public, anon, authenticated;
+do $$
+declare r record;
+begin
+  for r in
+    select p.oid::regprocedure as sig
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = any (array['audit_logs_immutable', 'create_business', 'get_user_plan', 'handle_new_user', 'is_business_member', 'is_business_owner', 'is_super_admin', 'my_plan', 'set_updated_at', 'touch_last_login'])
+  loop
+    execute 'revoke execute on function ' || r.sig || ' from public, anon, authenticated';
+  end loop;
+end $$;
 grant execute on function
   public.create_business(text, uuid, text, text, text, text, text, text, text, text, int, text, text),
   public.touch_last_login(),

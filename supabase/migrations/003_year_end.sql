@@ -376,7 +376,7 @@ create policy bank_recon_select on public.bank_reconciliations for select to aut
 create policy reconciled_entries_select on public.reconciled_entries for select to authenticated
   using (public.has_business_role(business_id, array['owner','manager','accountant']));
 
-revoke all on all tables in schema public from anon;
+revoke all on public.bank_reconciliations, public.reconciled_entries from anon;
 revoke insert, update, delete on public.bank_reconciliations, public.reconciled_entries from authenticated;
 
 revoke execute on function
