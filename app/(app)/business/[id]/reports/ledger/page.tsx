@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getBusiness, getOpenYear } from '@/lib/business'
+import { getBranches, getBusiness, getOpenYear, requirePermission } from '@/lib/business'
 import { formatVoucherNo } from '@/lib/accounting'
 import { formatDate, formatMoney, one, todayISO } from '@/lib/format'
 import ReportFilter from '@/components/ReportFilter'
@@ -25,6 +25,7 @@ export default async function LedgerPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  await requirePermission(id, 'reports', 'view')
   const sp = await searchParams
   const year = await getOpenYear(id)
   const from = one(sp.from) || year?.start_date || todayISO()

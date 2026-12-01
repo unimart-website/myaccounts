@@ -1,11 +1,15 @@
 import { createClient } from '@/lib/supabase/server'
 import { formatDate } from '@/lib/format'
+import { can } from '@/lib/permissions'
 import { CloseYearButton, CreateYearForm } from '@/components/FinancialYearTools'
+import { getAccess, requirePermission } from '@/lib/business'
 
 type Year = { id: string; name: string; start_date: string; end_date: string; status: string }
 
 export default async function FinancialYearsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  await requirePermission(id, 'financial_years', 'view')
+  const access = await getAccess(id)
   const supabase = await createClient()
   const { data } = await supabase
     .from('financial_years')
@@ -39,7 +43,7 @@ export default async function FinancialYearsPage({ params }: { params: Promise<{
                   </span>
                 </td>
                 <td className="no-print">
-                  {oldestOpen?.id === y.id && (
+                  {oldestOpen?.id === y.id && can(access, 'financial_years', 'approve') && (
                     <CloseYearButton businessId={id} yearId={y.id} yearName={y.name} />
                   )}
                 </td>
@@ -49,7 +53,7 @@ export default async function FinancialYearsPage({ params }: { params: Promise<{
         </table>
       </div>
 
-      <CreateYearForm businessId={id} />
+      {can(access, 'financial_years', 'create') && <CreateYearForm businessId={id} />}
     </div>
   )
 }

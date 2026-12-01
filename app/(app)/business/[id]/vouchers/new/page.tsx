@@ -1,9 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getModules, getOpenYear, getParties } from '@/lib/business'
+import { getBranches, getModules, getOpenYear, getParties, requirePermission } from '@/lib/business'
 import VoucherForm from '@/components/VoucherForm'
 
 export default async function NewVoucherPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  await requirePermission(id, 'vouchers', 'create')
   const supabase = await createClient()
 
   const { data } = await supabase

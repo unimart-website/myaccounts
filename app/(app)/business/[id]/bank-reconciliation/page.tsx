@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { formatDate, formatMoney, one } from '@/lib/format'
 import BankReconForm, { type ReconEntry } from '@/components/BankReconForm'
+import { requirePermission } from '@/lib/business'
 
 type Row = {
   bu_entry_id: string
@@ -20,6 +21,7 @@ export default async function BankReconciliationPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  await requirePermission(id, 'banking', 'view')
   const sp = await searchParams
   const supabase = await createClient()
 

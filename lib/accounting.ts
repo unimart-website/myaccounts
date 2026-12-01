@@ -1,5 +1,3 @@
-export const ACCOUNTING_ROLES = ['owner', 'manager', 'accountant']
-
 export const VOUCHER_TYPES = [
   { value: 'journal', label: 'Journal voucher', prefix: 'JV', hint: 'Any adjusting entry between accounts.' },
   { value: 'payment', label: 'Payment voucher', prefix: 'PV', hint: 'Money paid out. Debit the expense or supplier, credit Cash or Bank.' },

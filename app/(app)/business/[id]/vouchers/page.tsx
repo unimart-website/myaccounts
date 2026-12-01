@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { formatVoucherNo, voucherLabel } from '@/lib/accounting'
 import { formatDate, formatMoney } from '@/lib/format'
-import { getBusiness } from '@/lib/business'
+import { getBusiness, requirePermission } from '@/lib/business'
 
 type Row = {
   id: string
@@ -16,6 +16,7 @@ type Row = {
 
 export default async function VouchersPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  await requirePermission(id, 'vouchers', 'view')
   const business = await getBusiness(id)
   const supabase = await createClient()
 

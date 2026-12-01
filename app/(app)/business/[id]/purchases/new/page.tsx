@@ -1,10 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getOpenYear, getParties, getPayAccounts, requireModule } from '@/lib/business'
+import { getBranches, getOpenYear, getParties, getPayAccounts, requireModule, requirePermission } from '@/lib/business'
 import InvoiceForm from '@/components/InvoiceForm'
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   await requireModule(id, 'purchases')
+  await requirePermission(id, 'purchases', 'create')
   const supabase = await createClient()
   const { data } = await supabase
     .from('products')

@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { can } from '@/lib/permissions'
 import { formatVoucherNo, voucherLabel } from '@/lib/accounting'
 import { formatDate, formatMoney } from '@/lib/format'
 import ReverseVoucher from '@/components/ReverseVoucher'
 import PrintButton from '@/components/PrintButton'
+import { getAccess, requirePermission } from '@/lib/business'
 
 type Entry = {
   id: string
@@ -36,7 +38,9 @@ export default async function VoucherDetailPage({
   params: Promise<{ id: string; voucherId: string }>
 }) {
   const { id, voucherId } = await params
+  await requirePermission(id, 'vouchers', 'view')
   const supabase = await createClient()
+  const access = await getAccess(id)
 
   const { data } = await supabase
     .from('vouchers')
@@ -52,7 +56,7 @@ export default async function VoucherDetailPage({
   const entries = [...v.voucher_entries].sort((a, b) => a.line_no - b.line_no)
   const totalDebit = entries.reduce((s, e) => s + Number(e.debit), 0)
   const totalCredit = entries.reduce((s, e) => s + Number(e.credit), 0)
-  const canReverse = v.status === 'posted' && !v.reverses_voucher_id && !v.is_closing
+  const canReverse = v.status === 'posted' && !v.reverses_voucher_id && !v.is_closing && can(access, 'vouchers', 'delete')
 
   return (
     <div className="stack">

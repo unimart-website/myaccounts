@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { ACCOUNT_TYPE_LABELS } from '@/lib/accounting'
 import { AccountForm, AccountToggle } from '@/components/AccountTools'
+import { requirePermission } from '@/lib/business'
 
 type Account = {
   id: string
@@ -16,6 +17,7 @@ type Account = {
 
 export default async function AccountsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  await requirePermission(id, 'accounts', 'view')
   const supabase = await createClient()
 
   const { data: groupsData } = await supabase

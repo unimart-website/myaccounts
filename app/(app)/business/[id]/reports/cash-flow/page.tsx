@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getBusiness, getOpenYear } from '@/lib/business'
+import { getBranches, getBusiness, getOpenYear, requirePermission } from '@/lib/business'
 import { formatMoney, one, todayISO } from '@/lib/format'
 import ReportFilter from '@/components/ReportFilter'
 import PrintButton from '@/components/PrintButton'
@@ -26,6 +26,7 @@ export default async function CashFlowPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  await requirePermission(id, 'reports', 'view')
   const sp = await searchParams
   const year = await getOpenYear(id)
   const from = one(sp.from) || year?.start_date || todayISO()

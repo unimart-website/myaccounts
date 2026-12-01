@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getAccess } from '@/lib/business'
+import { can } from '@/lib/permissions'
 import { formatInvoiceNo } from '@/lib/accounting'
 import { formatDate, formatMoney } from '@/lib/format'
 import PrintButton from '@/components/PrintButton'
@@ -40,6 +42,7 @@ export default async function InvoiceDetail({
   invoiceId: string
 }) {
   const supabase = await createClient()
+  const access = await getAccess(businessId)
   const { data } = await supabase
     .from('invoices')
     .select(
@@ -111,12 +114,16 @@ export default async function InvoiceDetail({
         </p>
       )}
       <p className="no-print">
-        <Link href={`/business/${businessId}/vouchers/${inv.voucher_id}`}>View accounting voucher</Link>
-        {' | '}
+        {can(access, 'vouchers', 'view') && (
+          <>
+            <Link href={`/business/${businessId}/vouchers/${inv.voucher_id}`}>View accounting voucher</Link>
+            {' | '}
+          </>
+        )}
         <Link href={`/business/${businessId}/${section}`}>Back to {section}</Link>
       </p>
 
-      {inv.status === 'active' && <VoidInvoice invoiceId={inv.id} />}
+      {inv.status === 'active' && can(access, section, 'delete') && <VoidInvoice invoiceId={inv.id} />}
     </div>
   )
 }

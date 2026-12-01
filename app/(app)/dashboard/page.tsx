@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import InvitationBanner from '@/components/InvitationBanner'
 
 type BusinessRow = {
   id: string
@@ -25,8 +26,17 @@ export default async function DashboardPage() {
     max_businesses: number | null
   }>()
 
+  const { data: inviteData } = await supabase.rpc('my_invitations')
+  const invitations = ((inviteData ?? []) as {
+    mi_id: string
+    mi_business_name: string
+    mi_role_name: string
+    mi_expires: string
+  }[]).map((i) => ({ id: i.mi_id, businessName: i.mi_business_name, roleName: i.mi_role_name, expires: i.mi_expires }))
+
   return (
     <>
+      <InvitationBanner invitations={invitations} />
       <div className="page-head">
         <div>
           <h1>Your businesses</h1>

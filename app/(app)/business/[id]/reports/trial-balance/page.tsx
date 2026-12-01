@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getBusiness } from '@/lib/business'
+import { getBranches, getBusiness, requirePermission } from '@/lib/business'
 import { ACCOUNT_TYPE_LABELS } from '@/lib/accounting'
 import { formatMoney, one, todayISO } from '@/lib/format'
 import ReportFilter from '@/components/ReportFilter'
@@ -15,6 +15,7 @@ export default async function TrialBalancePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  await requirePermission(id, 'reports', 'view')
   const sp = await searchParams
   const asOf = one(sp.as_of) || todayISO()
   const branchId = one(sp.branch)

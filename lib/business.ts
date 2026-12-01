@@ -1,6 +1,7 @@
 import { cache } from 'react'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { can, type Access } from '@/lib/permissions'
 
 export type Business = {
   id: string
@@ -52,9 +53,32 @@ export const getModules = cache(async (id: string): Promise<string[]> => {
   return (data ?? []) as string[]
 })
 
+// Is user ke role ki permissions (my_access function se).
+export const getAccess = cache(async (id: string): Promise<Access | null> => {
+  const supabase = await createClient()
+  const { data } = await supabase.rpc('my_access', { p_business: id })
+  return (data as Access | null) ?? null
+})
+
+export async function requirePermission(id: string, resource: string, action: string): Promise<void> {
+  const access = await getAccess(id)
+  if (!can(access, resource, action)) redirect(`/business/${id}?denied=1`)
+}
+
+const MODULE_PERMISSION: Record<string, [string, string]> = {
+  quick_entry: ['vouchers', 'create'],
+  parties: ['parties', 'view'],
+  inventory: ['inventory', 'view'],
+  sales: ['sales', 'view'],
+  purchases: ['purchases', 'view'],
+}
+
+// Module is business type ke liye khula ho AND user ke paas uski permission ho.
 export async function requireModule(id: string, code: string): Promise<void> {
   const modules = await getModules(id)
   if (!modules.includes(code)) notFound()
+  const [resource, action] = MODULE_PERMISSION[code] ?? ['vouchers', 'view']
+  await requirePermission(id, resource, action)
 }
 
 export const getPayAccounts = cache(async (id: string) => {

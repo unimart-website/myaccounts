@@ -1,8 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { getBusiness, getModules } from '@/lib/business'
-import { ACCOUNTING_ROLES } from '@/lib/accounting'
+import { getAccess, getBusiness, getModules } from '@/lib/business'
 import SideNav from '@/components/SideNav'
 
 export default async function BusinessLayout({
@@ -22,14 +21,8 @@ export default async function BusinessLayout({
   const business = await getBusiness(id)
   if (!business) notFound()
 
-  const { data: member } = await supabase
-    .from('business_members')
-    .select('role')
-    .eq('business_id', id)
-    .eq('user_id', user.id)
-    .maybeSingle()
-  const allowed = !!member && ACCOUNTING_ROLES.includes(member.role)
-  const modules = allowed ? await getModules(id) : []
+  const access = await getAccess(id)
+  const modules = access ? await getModules(id) : []
 
   return (
     <>
@@ -38,19 +31,20 @@ export default async function BusinessLayout({
           <h1>{business.name}</h1>
           <p className="usage">
             {business.business_types?.name ?? 'Business'} - {business.currency}
+            {access ? ` - You are ${access.is_owner ? 'the owner' : `a ${access.role}`}` : ''}
           </p>
         </div>
       </div>
 
-      {allowed ? (
+      {access ? (
         <div className="workspace">
-          <SideNav id={id} modules={modules} />
+          <SideNav id={id} modules={modules} access={access} />
           <div className="workspace-main">{children}</div>
         </div>
       ) : (
         <div className="empty">
-          <h2>No access to accounting</h2>
-          <p className="hint">Your role in this business does not include accounting. Ask the owner for access.</p>
+          <h2>No access</h2>
+          <p className="hint">Your access to this business is switched off. Ask the owner.</p>
         </div>
       )}
     </>

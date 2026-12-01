@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { getBranches, getBusiness } from '@/lib/business'
+import { getBranches, getBusiness, requirePermission } from '@/lib/business'
 import { formatMoney, one, todayISO } from '@/lib/format'
 import ReportFilter from '@/components/ReportFilter'
 import PrintButton from '@/components/PrintButton'
@@ -33,6 +33,7 @@ export default async function BalanceSheetPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  await requirePermission(id, 'reports', 'view')
   const sp = await searchParams
   const asOf = one(sp.as_of) || todayISO()
   const branchId = one(sp.branch)
