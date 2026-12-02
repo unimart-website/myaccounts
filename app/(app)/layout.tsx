@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { getAdminRole } from '@/lib/admin'
 import SignOutButton from '@/components/SignOutButton'
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -43,6 +44,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }
 
   if (profile.status !== 'active') redirect('/suspended')
+  const adminRole = await getAdminRole()
 
   return (
     <>
@@ -51,6 +53,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="brand">Rising Ledger</Link>
           <nav className="nav">
             <Link href="/dashboard">Businesses</Link>
+            <Link href="/subscription">Subscription</Link>
+            {adminRole && <Link href="/admin">Admin</Link>}
             <Link href="/profile">{profile.full_name || 'Profile'}</Link>
             <SignOutButton />
           </nav>
