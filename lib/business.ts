@@ -71,6 +71,7 @@ const MODULE_PERMISSION: Record<string, [string, string]> = {
   inventory: ['inventory', 'view'],
   sales: ['sales', 'view'],
   purchases: ['purchases', 'view'],
+  gin: ['purchases', 'view'],
 }
 
 // Module is business type ke liye khula ho AND user ke paas uski permission ho.
