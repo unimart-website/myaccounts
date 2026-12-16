@@ -14,6 +14,8 @@ export default function SideNav({ id, modules, access }: { id: string; modules: 
 
   const daily: Item[] = []
   if (has('quick_entry') && allow('vouchers', 'create')) daily.push({ href: `${base}/quick-entry`, label: 'Income and expenses' })
+  if (has('gin') && allow('purchases')) daily.push({ href: `${base}/gin`, label: 'Kanda and production' })
+  if (has('gin') && allow('reports')) daily.push({ href: `${base}/gin/reports`, label: 'Ginning reports' })
   if (has('sales') && allow('sales')) daily.push({ href: `${base}/sales`, label: 'Sales' })
   if (has('purchases') && allow('purchases')) daily.push({ href: `${base}/purchases`, label: 'Purchases' })
   if (has('parties') && allow('parties')) daily.push({ href: `${base}/parties`, label: 'Customers and suppliers' })
