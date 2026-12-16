@@ -195,3 +195,20 @@ p { margin: 0 0 12px; }
   .sidenav a { white-space: nowrap; }
   input, select { font-size: 16px; max-width: 100%; }
 }
+
+/* Cotton Ginner home: bayein menu, saath Daily activity */
+.workspace:has(.gin-home) { display: block; }
+.workspace:has(.gin-home) .sidenav { display: none; }
+.gin-home { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
+.gin-side { display: grid; gap: 8px; }
+.gin-side details { border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+.gin-side summary { display: flex; gap: 10px; padding: 12px 14px; cursor: pointer; font-weight: 700; background: #14603f; color: #fff; }
+.gin-side details a { display: block; padding: 11px 16px; text-decoration: none; border-top: 1px solid var(--border); }
+.gin-side details a:hover { background: var(--muted-bg); }
+.gin-activity dl { margin: 0; }
+.gin-activity dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.gin-activity dd { margin: 0; font-weight: 700; text-align: right; }
+@media (max-width: 700px) {
+  .gin-home { grid-template-columns: 1fr; }
+  .gin-activity { order: -1; }
+}
