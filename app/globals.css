@@ -180,3 +180,18 @@ p { margin: 0 0 12px; }
   .table-wrap { border: none; }
   body { background: #fff; color: #000; }
 }
+
+/* Cotton Ginner menu */
+.gin-title { margin: 0 0 10px; padding-left: 10px; border-left: 5px solid; font-size: 1.05rem; }
+.gin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.gin-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px; text-align: center; text-decoration: none; font-weight: 600; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid; border-radius: var(--radius); }
+.gin-tile span { font-size: 1.8rem; }
+.gin-tile:hover, .gin-tile:focus-visible { background: var(--muted-bg); }
+
+/* Mobile: menu ek line mein scroll, inputs bade */
+@media (max-width: 860px) {
+  .workspace-main { min-width: 0; }
+  .sidenav { flex-wrap: nowrap; overflow-x: auto; }
+  .sidenav a { white-space: nowrap; }
+  input, select { font-size: 16px; max-width: 100%; }
+}

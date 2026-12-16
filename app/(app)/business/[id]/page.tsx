@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import GinMenu from '@/components/GinMenu'
 import { getAccess, getBusiness, getModules, getOpenYear } from '@/lib/business'
 import { can } from '@/lib/permissions'
 import { formatDate, one } from '@/lib/format'
@@ -19,6 +20,9 @@ export default async function BusinessOverviewPage({
   const base = `/business/${id}`
   const has = (code: string) => modules.includes(code)
   const allow = (resource: string, action = 'view') => can(access, resource, action)
+
+  // Cotton Ginner ke liye software jaisa menu.
+  if (has('gin')) return <GinMenu base={base} access={access} />
 
   const actions: { href: string; title: string; text: string }[] = []
   if (has('sales') && allow('sales', 'create')) actions.push({ href: `${base}/sales/new`, title: 'New sale', text: 'Sell products, take payment and update stock.' })
